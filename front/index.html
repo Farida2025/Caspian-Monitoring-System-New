@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caspian Monitoring System</title>
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand" onclick="switchTab('ais-tab')">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <div class="brand-title">Caspian Monitoring System</div>
+        <div class="brand-sub">Caspian EcoGuard Platform</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="btn-eco-tab" onclick="switchTab('eco-tab')">Главная</button>
+      <button class="nav-btn" id="btn-ais-tab" onclick="switchTab('ais-tab')">AIS Мониторинг</button>
+      <button class="nav-btn" id="btn-sar-tab" onclick="switchTab('sar-tab')">Sentinel-1 SAR Радар</button>
+      <button class="nav-btn" id="btn-reports-tab" onclick="switchTab('reports-tab')">Эко-Отчет</button>
+    </nav>
+
+  </header>
+
+
+
+<main id="eco-tab" class="tab-content active">
+
+  <section class="photo-carousel-section">
+    <div class="photo-carousel-wrap">
+      <button class="carousel-arrow left" onclick="scrollImageCarousel(-1)" aria-label="Назад">‹</button>
+
+      <div class="photo-carousel" id="photo-carousel">
+        <div class="carousel-slide"><img src="images/cas3.jpg" alt="Каспийское море"></div>
+        <div class="carousel-slide"><img src="images/cas1.jpg" alt="Каспийское море"></div>
+        <div class="carousel-slide"><img src="images/cas2.jpg" alt="Каспийское море"></div>
+        <div class="carousel-slide"><img src="images/cas4.jpg" alt="Каспийское море"></div>
+      </div>
+
+      <button class="carousel-arrow right" onclick="scrollImageCarousel(1)" aria-label="Вперёд">›</button>
+    </div>
+  </section>
+
+  <section class="intro-text-section">
+    <h2>Caspian Monitoring System</h2>
+    <p>
+      Платформа для мониторинга экологической обстановки на Каспийском море.
+      Мы следим за движением судов и фиксируем случаи отключения сигнала AIS,
+      анализируем спутниковые снимки для обнаружения нефтяных пятен на воде
+      и собираем сообщения от жителей побережья о загрязнениях и нарушениях.
+    </p>
+  </section>
+
+  <section class="about-zigzag">
+
+    <div class="zigzag-row">
+      <div class="zigzag-media"><img src="images/cas5.webp" alt="AIS мониторинг"></div>
+      <div class="zigzag-text">
+        <h3>AIS-мониторинг судов</h3>
+        <p>
+          Этот модуль отслеживает движение судов в акватории Каспия в режиме реального времени. Каждое судно передаёт координаты, скорость и курс через систему AIS (Automatic Identification System), которая используется для автоматической идентификации судов. На карте, построенной с использованием библиотеки Leaflet.js, суда отображаются в виде маркеров, а их маршрут показывается в виде трека последних точек. Система также контролирует заповедную зону лежбищ каспийского тюленя. При входе судна в её границы выполняется геозонирование (geofencing), то есть вычисляется расстояние до центра зоны по формуле гаверсинуса. Если судно перестаёт передавать сигнал AIS рядом с заповедной зоной, система помечает его как "dark ship" и отображает предупреждение. Обмен данными между сервером и браузером осуществляется через WebSocket, поэтому положение судов обновляется без перезагрузки страницы. Сейчас используются данные из демо-симулятора, моделирующего движение по заранее заданным маршрутам. В дальнейшем его можно заменить на реальные AIS-сигналы со спутников или береговых станций.
+        </p>
+      </div>
+    </div>
+
+    <div class="zigzag-row reverse">
+      <div class="zigzag-media"><img src="images/cas6.jpeg" alt="SAR радар"></div>
+      <div class="zigzag-text">
+        <h3>Детекция нефтяных пятен</h3>
+        <p>
+          Этот модуль предназначен для поиска нефтяных пятен на радиолокационных снимках Каспийского моря с помощью метода *Dark Spot Detection*. Его принцип основан на том, что нефтяная плёнка на поверхности воды подавляет ветровую рябь, поэтому на радарном снимке такие участки выглядят темнее окружающей воды. Обработка изображения выполняется с использованием библиотеки OpenCV. Сначала снимок переводится в оттенки серого, затем применяется пороговая бинаризация (threshold), после чего выполняются морфологические операции для удаления шума и сглаживания формы найденного пятна. Алгоритм не использует нейронную сеть, а определяет участки с яркостью ниже заданного порога. Чувствительность можно регулировать с помощью ползунка. По количеству выделенных пикселей рассчитываются площадь пятна и примерный объём нефти. В текущей версии используются контрольные снимки Sentinel-1 SAR из открытого датасета Kaggle, а не данные со спутника в режиме реального времени.
+
+        </p>
+      </div>
+    </div>
+
+    <div class="zigzag-row">
+      <div class="zigzag-media"><img src="images/cas7.jpg" alt="Эко-отчёты"></div>
+      <div class="zigzag-text">
+        <h3>Гражданская эко-отчётность</h3>
+        <p>
+          Этот модуль позволяет любому человеку сообщить о нарушении на побережье Каспия, будь то разлив
+          нефти, брошенные браконьерские сети или свалка мусора. Пользователь заполняет короткую форму:
+          выбирает категорию нарушения, прикладывает фото и указывает точку на интерактивной карте, координаты
+          подставляются автоматически по клику или перетаскиванию маркера. Фото загружается прямо в браузере
+          и превращается в строку base64 для предварительного просмотра перед отправкой. После нажатия кнопки
+          "Опубликовать" данные уходят на сервер Flask через обычный HTTP-запрос и сохраняются в базе данных
+          SQLite, той же базе, куда пишутся SAR-детекции и телеметрия судов. Опубликованные сигналы собираются
+          в общую ленту с фото, описанием, автором и геометкой, её видят все посетители платформы. Если сервер
+          по какой-то причине недоступен, отчёт всё равно сохраняется локально в браузере пользователя
+          (localStorage), чтобы данные не потерялись, и сразу отображается автору в его собственной ленте,
+          но до подключения к серверу такой сигнал виден только на этом устройстве. Так гражданский мониторинг
+          дополняет данные со спутников и AIS, покрывая случаи, которые сложно заметить сверху, например,
+          локальный мусор на берегу.
+        </p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+  
+
+  <main id="ais-tab" class="tab-content active">
+    <div class="map-layout">
+      <div class="map-container">
+        <div id="alarm-banner" class="alarm-banner" style="display: none;">
+          ТРЕВОГА: СИГНАЛ ПОТЕРЯН (DARK SHIP DETECTED)!
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <aside class="hud-panel">
+        <div class="glass-card">
+          <div class="card-title">
+            <span>Сигнал Телеметрии AIS</span>
+            <span id="ais-status-badge" class="status-badge badge-ok">СИГНАЛ АКТИВЕН</span>
+          </div>
+
+          <div class="vessel-info-grid">
+            <div class="info-item">
+              <div class="info-label">Судно</div>
+              <div class="info-val" id="vessel-name">Caspian Tanker 01</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">MMSI / ИМО</div>
+              <div class="info-val" id="vessel-mmsi">437123456 / 9845123</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Координаты</div>
+              <div class="info-val" id="coords">43.6500 N, 51.1500 E</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Скорость / Курс</div>
+              <div class="info-val" id="vessel-speed">11.4 уз / 315°</div>
+            </div>
+            <div class="info-item" style="grid-column: span 2;">
+              <div class="info-label">Текущий участок фарватера</div>
+              <div class="info-val" id="waypoint-name">Порт Актау (Старт)</div>
+            </div>
+          </div>
+        </div>
+
+       
+
+        <div class="glass-card">
+          <div class="card-title">Управление Симулятором</div>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <button class="btn-danger" onclick="toggleAnomaly()">Имитировать отключение AIS (Dark Ship)</button>
+            <button class="btn-primary" onclick="resetRoute()">Сбросить и перезапустить маршрут</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  
+  <main id="sar-tab" class="tab-content">
+
+    <div class="sar-container">
+
+      <div class="sar-viewer-box">
+
+        <h2 style="color: var(--accent-cyan); display: flex; align-items: center; justify-content: space-between;">
+
+          <span>Радар Разливов</span>
+
+        </h2>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; background: rgba(255, 255, 255, 0.04); padding: 0.85rem 1.1rem; border-radius: 12px; border: 1px solid var(--bg-card-border); font-size: 0.82rem;">
+          <div>
+            <div style="color: var(--text-muted);">Пример снимка (демо-дата)</div>
+            <div style="font-weight: 800; color: var(--accent-cyan); margin-top: 0.2rem;" id="sar-date-text">06 августа 2026г., 04:12:08 UTC</div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted);">Тип снимка (источник датасета)</div>
+            <div style="font-weight: 800; color: white; margin-top: 0.2rem;" id="sar-sat-text">Sentinel-1 SAR (демо-датасет)</div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted);">Координаты центра (пример)</div>
+            <div style="font-weight: 800; color: white; margin-top: 0.2rem;" id="sar-coords-text">44.1500° N, 50.3500° E</div>
+          </div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: -0.2rem;">
+
+          Метод <b>Dark Spot Detection</b>: нефтяная плёнка гасит ветровую рябь на воде, из-за чего радар отражает меньше сигнала — на снимке это выглядит как тёмное пятно на более светлом фоне моря.
+
+        </p>
+
+        <div class="sar-images-split">
+
+          <div>
+
+            <div class="sar-frame">
+
+              <div class="sar-tag">1. Пример SAR-снимка (из датасета)</div>
+
+              <img id="sar-raw-canvas" style="width:100%; border-radius: 8px;">
+
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.04); padding: 0.85rem; border-radius: 10px; margin-top: 0.6rem; border: 1px solid var(--bg-card-border); font-size: 0.8rem; line-height: 1.5;">
+
+              <div style="font-weight: 800; color: var(--accent-cyan); margin-bottom: 0.3rem;">О снимке:</div>
+
+              • Источник: датасет Sentinel-1 SAR (CSIRO, Kaggle, CC-BY-SA-4.0)<br>
+
+              • Формат обработки: grayscale (яркость пикселя)<br>
+
+              • Диапазон радара Sentinel-1: C-Band, 5.405 GHz (общая характеристика платформы)
+
+            </div>
+
+          </div>
+
+          <div>
+
+            <div class="sar-frame">
+
+              <div class="sar-tag" style="background: rgba(255, 0, 85, 0.85);">2. Маска обнаружения (пороговая сегментация)</div>
+
+              <img id="sar-processed-canvas" style="width:100%; border-radius: 8px;">
+
+            </div>
+
+            <div style="background: rgba(255, 0, 85, 0.08); padding: 0.85rem; border-radius: 10px; margin-top: 0.6rem; border: 1px solid rgba(255, 0, 85, 0.3); font-size: 0.8rem; line-height: 1.5;">
+
+              <div style="font-weight: 800; color: var(--accent-crimson); margin-bottom: 0.3rem;">Результаты сегментации (пороговый алгоритм):</div>
+
+              • Алгоритм: <b>Caspian Dark-Spot Detector</b> (OpenCV: threshold + morphology)<br>
+
+              • Использованный порог яркости: <b id="sar-card-threshold">—</b><br>
+
+              • Рассчитанная площадь: <b style="color: var(--accent-crimson);" id="sar-card-area">14.80 км²</b><br>
+
+              • Оценка объёма (по коэф. км²→тонны): <b style="color: var(--accent-warning);" id="sar-card-vol">~320.0 тонн</b>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="controls-row">
+
+          <div>
+
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Выберите контрольный снимок:</span>
+
+            <div class="sample-selector" style="margin-top: 0.4rem;">
+
+              <button class="sample-btn active" onclick="loadSarSample('kashagan_spill_1')">Месторождение Кашаган</button>
+
+              <button class="sample-btn" onclick="loadSarSample('aktau_port_spill')">Рейд Порта Актау</button>
+
+              <button class="sample-btn" onclick="loadSarSample('clean_baseline')">Чистая море (База)</button>
+
+            </div>
+
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+
+            <label style="font-size: 0.85rem; color: var(--text-muted);">Порог чувствительности:</label>
+
+            <input type="range" id="sar-thresh-slider" min="0.1" max="0.9" step="0.05" value="0.5" oninput="updateSarSegmentation()">
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <aside class="hud-panel">
+
+        <div class="glass-card">
+
+          <div class="card-title">Результат анализа (алгоритм)</div>
+
+          <div class="vessel-info-grid">
+
+            <div class="info-item" style="grid-column: span 2;">
+
+              <div class="info-label">Локация / Зона акватории</div>
+
+              <div class="info-val" id="sar-location" style="color: var(--accent-cyan);">Месторождение Кашаган</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="info-label">Площадь разлива</div>
+
+              <div class="info-val" id="sar-area" style="color: var(--accent-crimson);">14.80 км²</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="info-label">Объём нефти (оценка по коэф.)</div>
+
+              <div class="info-val" id="sar-volume" style="color: var(--accent-warning);">~320.0 тонн</div>
+
+            </div>
+
+            <div class="info-item" style="grid-column: span 2;">
+
+              <div class="info-label">Уровень угрозы</div>
+
+              <div class="info-val" id="sar-threat" style="color: var(--accent-crimson); font-weight: 800;">КРИТИЧЕСКИЙ</div>
+
+            </div>
+
+            <div class="info-item" style="grid-column: span 2;">
+
+              <div class="info-label">Ближайший объект</div>
+
+              <div class="info-val" id="sar-asset">Остров D (Кашаган)</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="glass-card">
+
+          <div class="card-title">Спецификация алгоритма</div>
+
+          <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;">
+
+            • Метод: <b>Caspian Dark-Spot Detector</b><br>
+
+            • Архитектура: Grayscale threshold + morphology (OpenCV)<br>
+
+            • Тип: пороговый алгоритм, <b>не</b> обученная нейросеть<br>
+
+            • Confidence Index: <b style="color: var(--accent-green);" id="ml-confidence-text">N/A (пороговый алгоритм)</b><br>
+
+            • Сохранение: <span style="color: var(--accent-cyan);">SQLite caspian.db</span>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+  <main id="reports-tab" class="tab-content">
+    <div class="reporting-grid">
+      <div class="glass-card">
+        <div class="card-title">Публикация Эко-Сигнала</div>
+        <form id="report-form" onsubmit="return false;">
+          <div class="form-group">
+            <label>Тема нарушения / Описание объекта</label>
+            <input type="text" id="report-title" class="form-control" placeholder="">
+          </div>
+
+          <div class="form-group">
+            <label>Категория проблемы</label>
+            <select id="report-category" class="form-control">
+              <option value="Сброс мусора">Пластиковый мусор / Незаконный свалка</option>
+              <option value="Нефтяной разлив">Нефтяной разлив / Масляная пленка</option>
+              <option value="Браконьерство / Сети">Затонувшие браконьерские сети</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Загрузить фото нарушения</label>
+            <div class="photo-dropzone" onclick="document.getElementById('report-photo-file').click()">
+              <input type="file" id="report-photo-file" accept="image/*" style="display: none;" onchange="handlePhotoSelect(event)">
+              <div id="dropzone-placeholder">
+                <span style="font-size: 1.8rem;"></span><br>
+                <span style="font-size: 0.85rem; color: var(--accent-cyan);">Нажмите для выбора файла или перетащите фото сюда</span>
+              </div>
+              <img id="photo-preview" class="photo-preview-img" style="display: none;" alt="Photo Preview">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Геолокация (Кликните по карте для выбора координат)</label>
+            <div class="map-picker-container">
+              <div id="report-picker-map" style="width: 100%; height: 100%;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem;">
+              <input type="number" step="0.0001" id="report-lat" class="form-control" value="43.6500" placeholder="Lat" required>
+              <input type="number" step="0.0001" id="report-lon" class="form-control" value="51.1500" placeholder="Lon" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Подробное описание и ориентиры</label>
+            <textarea id="report-desc" class="form-control" placeholder="Укажите подробности нарушения и ориентиры на месте..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Ваше имя / Контакт</label>
+            <input type="text" id="report-author" class="form-control" placeholder="Марат К.">
+          </div>
+
+          <button type="submit" class="btn-primary">Опубликовать сигнал на сайте </button>
+        </form>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 1rem; color: var(--accent-cyan);"> Опубликованные сигналы с фото и геометками</h3>
+        <div id="reports-list-container" class="reports-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

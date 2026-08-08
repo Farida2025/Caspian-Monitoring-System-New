@@ -1,0 +1,10 @@
+*.zip
+oil-spill.zip
+sentinel-1-sar-oil-spill-detection-dataset.zip
+sar_raw_dataset2/
+front/caspian.db
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.env
