@@ -62,7 +62,7 @@ inspectors and the public.
 | Layer | Technology |
 |---|---|
 | Frontend | HTML / CSS / vanilla JS, Leaflet.js (maps) |
-| Backend | Python, Flask (REST API), `websockets` (real-time AIS) |
+| Backend | Python, Flask (REST API + WebSocket via `flask-sock`, single port) |
 | Database | SQLite (`caspian.db`) |
 | ML module | NumPy-based `Caspian-SAR-OilNet-v2` inference layer for SAR dark-spot segmentation |
 | Data simulation | Custom AIS fleet emulator (Aktau ↔ Kashagan routes) |
@@ -72,17 +72,19 @@ inspectors and the public.
 ```
 Caspian_Hackathon/
 ├── README.md
-├── caspian.db                # SQLite database (auto-created on first run)
 └── front/
     ├── index.html             # application markup (4 tabs)
     ├── app.js                 # all client-side logic (map, WebSocket, quiz, report form)
     ├── styles.css             # UI styling
     ├── emulator.py            # Flask API + WebSocket AIS telemetry emulator
     ├── database.py            # SQLite access layer (reports, telemetry_logs, sar_ml_detections, quiz_bank)
-    ├── ml_model.py             # oil-spill detection inference layer
-    ├── requirements.txt        # Python dependencies (Flask, websockets, numpy)
-    ├── start.sh                # server launch script
-    └── oil_spill.jpg, plastic_trash.jpg, poaching_nets.jpg  # images for citizen reports
+    ├── ml_model.py            # oil-spill detection inference layer
+    ├── requirements.txt       # Python dependencies (Flask, flask-sock, numpy, opencv-python-headless)
+    ├── start.sh               # server launch script
+    └── images/                # images for citizen reports
+    └── sar_engine/            # raw SAR sample images + sar_processor.py (OpenCV analysis)
+    └── sar_output/            # generated raw/mask PNGs from SAR analysis (auto-created)
+    └── caspian.db             # SQLite database (auto-created on first run)
 ```
 
 ## 5. Setup & Launch Instructions
@@ -99,7 +101,7 @@ Caspian_Hackathon/
   - `GET /api/quiz` — quiz questions from `quiz_bank`
   - `GET /api/system/architecture` — reported status of each system layer
   - `POST /api/downtime-calc` — demurrage/ecological-fine calculator
-- **WebSocket server** for real-time AIS telemetry on `ws://127.0.0.1:8765` (broadcast every 2s)
+- **WebSocket endpoint** for real-time AIS telemetry at `ws://127.0.0.1:5000/ws` (same host/port as the HTTP API, served via `flask-sock`; broadcasts vessel updates every 2s)
 - **SQLite database** `caspian.db`, created on first run inside `front/`, with tables
   `reports`, `telemetry_logs`, `sar_ml_detections`, `quiz_bank`, pre-populated with seed data.
 
